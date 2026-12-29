@@ -3209,6 +3209,7 @@ function drawManeuvers(){
 .gb .gb-top{border-bottom:1px solid #af8951;padding:max(1px,env(safe-area-inset-top,0px)) 13px 10px}
 .gb .gb-head{height:42px;display:flex;align-items:center;justify-content:space-between}
 .gb .gb-head button{height:42px;width:44px;color:#ffdc91;font-size:17px;font-weight:bold}
+.gb .gb-head .gb-skip{flex:0 0 76px;font-size:14px;color:#ffe3a6;border-left:1px solid #c39e5966;justify-content:center}
 .gb .gb-head button:first-child{justify-content:flex-start}
 .gb .gb-head button:last-child{justify-content:flex-end}
 .gb .gb-name{font:700 17px "Songti SC","STSong","SimSun",serif;white-space:nowrap;letter-spacing:.055em;overflow:hidden;text-overflow:ellipsis;text-align:center}
@@ -3269,9 +3270,18 @@ function drawManeuvers(){
 @media(max-width:365px){.gb .gb-wing b,.gb .gb-wing div{font-size:11px}.gb .gb-wing{padding-left:4px;padding-right:4px}.gb .gb-control{padding-left:6px;padding-right:6px}.gb .gb-strip{font-size:10px}.gb .gb-tip{font-size:10px;padding:5px}.gb .gb-name{font-size:15px}.gb .gb-zoom button{width:34px}}
 `,
         de = ce => '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + ["M4 29 27 6M19 8l9-5-3 10-5-1zM9 24l-4-8 7-1 4-5M12 21l9 3-2-8 5-2M2 24l4 4", "M16 2Q10 7 4 7q0 17 12 23Q28 24 28 7 22 7 16 2Z M16 7v18M6 12h20M11 17l5 5 5-5", "M2 30 28 4M21 5l8-2-2 8M4 5q22-1 23 22L4 5ZM3 22l5-4M10 29l4-5", "M6 29V3l19 2 3 12-11-1-11 3M13 10h8m-4-4v8M3 29h7", "M5 24Q18 18 28 2q0 14-17 25Zm-2-4 11 10m-6-5-5 5M2 17Q4 6 18 3M15 29q12-2 15-16", "M4 4l6 2 17 20m-4 3 6-6M28 4l-6 2L5 26m4 3-6-6M4 4l1 6 7 6M28 4l-1 6-7 6", "M8 6h4v20H8zM20 6h4v20h-4z"][ce] + '"/></svg>';
+    // 与实时战斗共用状态和胜负判定，仅省略后续渲染、音效与等待。
+    function finishBattle(battle) {
+        while (!battle.end) {
+            battle.step(1 / 30);
+            battle.events.length = 0;
+        }
+        return battle.end;
+    }
+    window.skipCampaignBattle = options => finishBattle(Ye(options));
     window.startGrandBattle = function(ce, ie, W) {
         const S = document.createElement("div");
-        S.className = "gb", S.innerHTML = "<style>" + We + '</style><div class="gb-top"><div class="gb-head"><button class="gb-pause" aria-label="暂停查看战报">' + de(6) + '</button><b class="gb-name"></b><button aria-label="切换速度" class="gb-speed">1\xD7</button></div><div class="gb-teams"><div class="gb-team"><div><span>我军</span><b></b></div><i><em></em></i></div>' + de(5) + '<div class="gb-team"><div><b></b><span>' + (ie.siege ? "守军" : "敌军") + '</span></div><i><em></em></i></div></div></div><div class="gb-view"><canvas aria-label="会战地图，点按调度主将，双击放大"></canvas><div class="gb-msg"></div><div class="gb-tip"></div><div class="gb-zoom"><button aria-label="缩小">\u2212</button><button aria-label="全景">1\xD7</button><button aria-label="放大">＋</button></div></div><div class="gb-control"><div class="gb-wings">' + Je.map(f => '<button class="gb-wing"><div>' + f + "<b></b></div><div><span></span><span></span></div><i><em></em></i></button>").join("") + '</div><div class="gb-strip"><span></span><span></span><span></span></div><div class="gb-orders">' + ["强攻", "坚守", "齐射", "增援", "破阵"].map((f, C) => '<button class="gb-order">' + de(C) + f + "<span></span></button>").join("") + '</div></div><div class="gb-modal" hidden><div class="gb-panel"><h2>军 情</h2><div class="gb-stats"></div><p>选左翼、中军或右翼下令。强攻能快速破城，但伤亡更大。坚守可抵御箭雨。再点当前军令可恢复均衡。弓手可齐射，预备队在第 27 秒和第 45 秒自动增援，也可提前调动。</p><p>点战场调将，双击或双指缩放，放大后拖动巡视。破阵可令主将突击并提振士气。主将所在一路战力增强。</p><p>每个图形代表一队将士。总兵力含预备军，阵亡、溃退分开统计。上阵梯队轮换作战，士气耗尽即溃退，得胜一路可夹击邻军。以击溃对军、控制更多战线为胜。</p><button class="gb-return">继续战斗</button><button class="gb-sound"></button><button class="gb-leave">鸣金撤退</button></div></div>', ce.replaceChildren(S);
+        S.className = "gb", S.innerHTML = "<style>" + We + '</style><div class="gb-top"><div class="gb-head"><button class="gb-pause" aria-label="暂停查看战报">' + de(6) + '</button><b class="gb-name"></b><button aria-label="切换速度" class="gb-speed">1\xD7</button><button class="gb-skip">跳过战斗</button></div><div class="gb-teams"><div class="gb-team"><div><span>我军</span><b></b></div><i><em></em></i></div>' + de(5) + '<div class="gb-team"><div><b></b><span>' + (ie.siege ? "守军" : "敌军") + '</span></div><i><em></em></i></div></div></div><div class="gb-view"><canvas aria-label="会战地图，点按调度主将，双击放大"></canvas><div class="gb-msg"></div><div class="gb-tip"></div><div class="gb-zoom"><button aria-label="缩小">\u2212</button><button aria-label="全景">1\xD7</button><button aria-label="放大">＋</button></div></div><div class="gb-control"><div class="gb-wings">' + Je.map(f => '<button class="gb-wing"><div>' + f + "<b></b></div><div><span></span><span></span></div><i><em></em></i></button>").join("") + '</div><div class="gb-strip"><span></span><span></span><span></span></div><div class="gb-orders">' + ["强攻", "坚守", "齐射", "增援", "破阵"].map((f, C) => '<button class="gb-order">' + de(C) + f + "<span></span></button>").join("") + '</div></div><div class="gb-modal" hidden><div class="gb-panel"><h2>军 情</h2><div class="gb-stats"></div><p>选左翼、中军或右翼下令。强攻能快速破城，但伤亡更大。坚守可抵御箭雨。再点当前军令可恢复均衡。弓手可齐射，预备队在第 27 秒和第 45 秒自动增援，也可提前调动。</p><p>点战场调将，双击或双指缩放，放大后拖动巡视。破阵可令主将突击并提振士气。主将所在一路战力增强。</p><p>每个图形代表一队将士。总兵力含预备军，阵亡、溃退分开统计。上阵梯队轮换作战，士气耗尽即溃退，得胜一路可夹击邻军。以击溃对军、控制更多战线为胜。</p><button class="gb-return">继续战斗</button><button class="gb-skip">跳过剩余战斗 · 直接结算</button><button class="gb-sound"></button><button class="gb-leave">鸣金撤退</button></div></div>', ce.replaceChildren(S);
         const l = f => S.querySelector(f),
             m = f => Array.from(S.querySelectorAll(f)),
             p = l("canvas"),
@@ -3339,6 +3349,9 @@ function drawManeuvers(){
                 }).join("")
             }
         }
+        for (const button of m(".gb-skip")) D(button, "click", () => {
+            if (!K) F(finishBattle(i));
+        });
         D(l(".gb-pause"), "click", () => B(!0)), D(l(".gb-return"), "click", () => B(!1)), D(l(".gb-speed"), "click", () => {
             k.enable(), Y = Y === 4 ? 1 : Y * 2, q(l(".gb-speed"), Y + "\xD7")
         }), D(l(".gb-sound"), "click", () => {
@@ -6562,7 +6575,7 @@ if(scriptOf()&&$e<0&&!g)return [M.realmName+" · "+scriptOf().d.name,M.goalDay?"
         const t = M.war.map(H => he("seek:" + H.to, c[H.to].name + "告急<small>" + h[M.owner[H.from]].name + " \xB7 自" + c[H.from].name + "出兵 " + W(H.n) + "</small>", "余 " + (H.end - M.day) + " 月", "vs")).join(""),
             g = M.corps.map((H, Re) => H.busy ? he("command:" + Re, m[Re] + " \xB7 " + c[H.busy.to].name + "<small>" + c[H.busy.home].name + "出发　" + W(n(H.army)) + " 人</small>", "余 " + (H.busy.end - M.day) + " 月", "army") : "").join(""),
             z = M.expeditions.map(H => he("seek:" + H.to, h[H.p].name + " 攻 " + h[H.q].name + "<small>" + c[H.from].name + " 至 " + c[H.to].name + " \xB7 " + W(H.n) + " 人</small>", "余 " + (H.end - M.day) + " 月", "flag")).join("");
-        de("front", "天下战线", me(R("political", "势力版图", "secondary"), R("targets", "自由选城")) + (t ? "<h3>来袭军团</h3>" + t : "") + (g ? "<h3>我军远征</h3>" + g : "") + (z ? "<h3>列国远征</h3>" + z : "") + (!t && !g && !z ? be("当前没有在途远征军。可点上方自由选城，直取天下任意一地。") : "") + he("situation", "诸国战局", "查看战和", "flag") + he("theatres", "战区名录", "十八战区", "scroll") + me(R("enter:-1", "天下地图", "secondary"), R("wait", "推进一月")))
+        de("front", "天下战线", me(R("political", "势力版图", "secondary"), R("targets", "自由选城")) + (t ? "<h3>来袭军团</h3>" + t : "") + (g ? "<h3>我军远征</h3>" + g + he("army","继续派遣其他军团<small>选军团和城池，再点委任远征，无需观看战斗</small>","军团调度","flag") : "") + (z ? "<h3>列国远征</h3>" + z : "") + (!t && !g && !z ? be("当前没有在途远征军。可点上方自由选城，直取天下任意一地。") : "") + he("situation", "诸国战局", "查看战和", "flag") + he("theatres", "战区名录", "十八战区", "scroll") + me(R("enter:-1", "天下地图", "secondary"), R("wait", "推进一月")))
     }
     function fe(t) {
         const g = M.corps[t],
@@ -6711,7 +6724,7 @@ if(scriptOf()&&$e<0&&!g)return [M.realmName+" · "+scriptOf().d.name,M.goalDay?"
             Ve = Pe >= 0 || Re.busy || !Oe.n,
             Wt = Pe >= 0 ? "command:" + Pe : Re.busy ? "pickForce:" + t : Oe.n ? xe ? "bellum:" + ot + ":" + t : "go:" + t : "recruit:" + t,
             Qt = Pe >= 0 ? "查看在途军团" : Re.busy ? "选其他军团" : Oe.n ? xe ? Ge ? "毁约宣战" : "向其宣战" : "亲自指挥" : "立即募兵";
-        de("city" + t, g.name + " \xB7 " + (H ? "驰援" : re[g.mode]), Lt + '<p class="muted">' + ct + (!H && Oe.foe > M.guards[t] ? "，援军 " + ee(Oe.foe - M.guards[t]) + " 人" : "") + "</p>" + se(Oe.army, Oe.enemy) + '<div class="lined"><span>' + m[M.active] + "　建议 " + W(Oe.estimated) + " 人</span><span>耗粮 " + W(Oe.expense) + "</span></div>" + (Ve ? be(Pe >= 0 ? m[Pe] + "已在前往此城的路上。" : Oe.error) : ve(M.plan, "plan:" + t)) + me(R("pickForce:" + t, "换军团", "secondary"), R(Wt, Qt, Ge && !Ve ? "danger" : "primary")) + (H ? he("own:" + t, "整修城防", "当前 " + M.build[t] + " 级", "city") : Ve ? "" : he("send:" + t, "委任远征<small>由军团独立攻打" + g.name + "，可同时开辟多条战线</small>", Oe.duration + " 个月", "flag")) + (Ve ? "" : he("recruit:" + t, "招募援军", "返回此城备战", "helmet")) + he("nation:" + ot, "查看" + h[ot].name, "外交", "scroll") + he("targets", "改选其他目标", "天下全境", "vs"), Oe.siege ? "siege" : "field")
+        de("city" + t, g.name + " \xB7 " + (H ? "驰援" : re[g.mode]), Lt + '<p class="muted">' + ct + (!H && Oe.foe > M.guards[t] ? "，援军 " + ee(Oe.foe - M.guards[t]) + " 人" : "") + "</p>" + se(Oe.army, Oe.enemy) + '<div class="lined"><span>' + m[M.active] + "　建议 " + W(Oe.estimated) + " 人</span><span>耗粮 " + W(Oe.expense) + "</span></div>" + (Ve ? be(Pe >= 0 ? m[Pe] + "已在前往此城的路上。" : Oe.error) : ve(M.plan, "plan:" + t)) + me(R("pickForce:" + t, "换军团", "secondary"), R(Wt, Qt, Ge && !Ve ? "danger" : "primary")) + (!Ve && !xe && !Oe.error ? he("skip:" + t, "跳过战斗<small>按当前阵型自动战斗，照常计算伤亡和粮耗</small>", "立即结算 · 1 月", "vs") : "") + (H ? he("own:" + t, "整修城防", "当前 " + M.build[t] + " 级", "city") : Ve ? "" : he("send:" + t, "委任远征<small>由军团独立攻打" + g.name + "，可同时开辟多条战线</small>", Oe.duration + " 个月", "flag")) + (Ve ? "" : he("recruit:" + t, "招募援军", "返回此城备战", "helmet")) + he("nation:" + ot, "查看" + h[ot].name, "外交", "scroll") + he("targets", "改选其他目标", "天下全境", "vs"), Oe.siege ? "siege" : "field")
     }
     function ke(t) {
         const g = x.info(t);
@@ -6723,7 +6736,7 @@ if(scriptOf()&&$e<0&&!g)return [M.realmName+" · "+scriptOf().d.name,M.goalDay?"
         const g = M.active;
         if (!x.order(t, g)) return pe("军情已变，无法出征");
         let z = M.corps.findIndex((H, Re) => Re < x.slots && !H.busy && n(H.army));
-        z >= 0 && (M.active = z), We(), Z(), pe(m[g] + "已出发，点击下月推进")
+        z >= 0 && (M.active = z), We(), Z(), pe(m[g] + "已出发，" + (z >= 0 ? "可继续派遣" + m[z] : "点击下月推进"))
     }
     function He(t) {
         const g = c[t],
@@ -6740,7 +6753,7 @@ if(scriptOf()&&$e<0&&!g)return [M.realmName+" · "+scriptOf().d.name,M.goalDay?"
         let z = T[t];
         de("demo" + t, z.name + " \xB7 " + re[z.siege], se(z.army, z.enemy) + ve(g, "demo:" + t) + be("点一路下令，点战场调主将。双击放大，拖动巡视。击溃对面一路后能夹击邻线。") + me(R("practice", "换战场", "secondary"), R("trial:" + t, "擂鼓出战")), z.siege ? "siege" : "field")
     }
-    function rt(t, g = !1) {
+    function rt(t, g = !1, skip = false) {
         let z = M?.active || 0,
             H = g ? {
                 ...T[t],
@@ -6749,7 +6762,11 @@ if(scriptOf()&&$e<0&&!g)return [M.realmName+" · "+scriptOf().d.name,M.goalDay?"
         if (H.error) return pe(H.error);
         g || (M.food -= H.expense), F = !Ze.hidden, H.army = H.army.slice(), H.enemy = H.enemy.slice(), H.sound = b, H.onPause = Re => je(!Re), H.onSound = Re => {
             Ce(Re), Re || je(!1)
-        }, ce(Je), X.classList.remove("show"), at.currentTime = 0, je(!0), qe = window.startGrandBattle(Je, H, Re => {
+        };
+        if (skip) return report(window.skipCampaignBattle(H));
+        ce(Je), X.classList.remove("show"), at.currentTime = 0, je(!0);
+        qe = window.startGrandBattle(Je, H, report);
+        function report(Re) {
             qe = null, je(!1);
             let Oe = null,
                 ot = null;
@@ -6757,7 +6774,7 @@ if(scriptOf()&&$e<0&&!g)return [M.realmName+" · "+scriptOf().d.name,M.goalDay?"
             const Ge = Re.retreat ? "鸣金收兵" : Re.win ? "大获全胜" : "兵败退守",
                 Pe = (Re.summary?.[0]?.wings || []).map((st, ct) => `<div class="lined"><span>${["左翼","中军","右翼"][ct]}　${st.broken?"溃退":"士气 "+st.morale}</span><span>战损 ${ee(n(st.fallen))}</span></div>`).join("");
             de("outcome", Ge + " \xB7 " + H.name, Ye(["我军损失", W(n(Re.losses)), "bad"], ["敌军损失", W(n(Re.kills)), "good"], ["敌军溃退", W(n(Re.enemyRouted || []))]) + Pe + (g ? be("演武战果不计入战役。可调整阵型再战。") : be(`${Oe.title}。阵亡 ${ee(Oe.dead)} 人，负伤 ${ee(Oe.injured)} 人。${Oe.win?"缴获 "+W(Oe.cash)+" 钱。":"伤兵可在休整时归队。"}`) + (ot.news.length ? `<p>${ot.news.join(" \xB7 ")}</p>` : "")) + (g ? me(R("practice", "演武场", "secondary"), R("demo:" + t + ":" + H.plan, "再战一场")) : M.pending.length || Chronicles.pending(x) || M.won ? me(R("continue", "查看战局")) : me(R("continue", "返回地图", "secondary"), R("rest", "整军休养"))), H.siege ? "siege" : "field", !g)
-        })
+        }
     }
     const nt = ["军械", "医馆", "水运", "攻城"],
         yt = ["全军战力每级 +3.2%", "驻军伤兵每月康复率 +5%", "降低行军与远征损耗", "攻城战力每级 +3.2%"];
@@ -6939,7 +6956,7 @@ if(scriptOf())return endScript(scriptOf());        de("crown", "天下一统", S
     }
     function gn() {
         de("guide", "将帅手册", `<h3>建安群雄</h3><p>各代名将同场，疆界、人物年龄与家谱为推演设定，部分宗亲虚构。关隘按山地攻寨，进攻系数降低约一成。步兵多则破门快，平野骑军侧击更强。虚线表示军路，可越过沿途据点。旧档七门城对应许都。进入「内政」可查看剧本目标。</p><h3>国号与首都</h3><p>进入「内政」可更改国号和旗号，或选择自有城寨迁都。迁都前可以比较各地商路和全国月产。军团不会随迁，点自有城池可另行移驻。</p><h3>自由征战</h3><p>点任一战区，再选城寨。也可以点「自由选城」，按国家、大区、关隘、首府筛选，或直接搜索城名。第一月就能远征任意一城，无需占领沿途城寨。</p>
- <h3>远征与驻防</h3><p>亲征当月交战，委任由军团独立作战，耗时一至五个月。跨区作战消耗更多粮草，敌方首府也能直接委任远征。攻下远方城池即可在当地驻扎，商路未通的飞地有八成产出，仍可继续出征。</p>
+ <h3>远征与驻防</h3><p>备战点「跳过战斗」直接看战报，推进一个月。亲征途中也可跳过剩余战斗，保留已下军令和战损。多路同时出征请逐城选择「委任远征」，派完再推进月份。委任由军团独立作战，耗时一至五个月。跨区作战消耗更多粮草，敌方首府也能直接委任远征。攻下远方城池即可在当地驻扎，商路未通的飞地有八成产出，仍可继续出征。</p>
  <p>其他国家也会突袭后方或跨区争夺首府。可以在任意自有城寨迁都。起兵地同样会失守，若只剩最后一城，敌军获胜后会劫走一成钱粮再撤退。打开「势力版图」切换到「前线」查看在途军队，点「战线」查看各路动向或召回军团。困难模式下同国邻城会协防。</p>
  <h3>四路军团</h3><p>四支军团开局即可使用。点「军团」切换到任一支，直接免费招兵或调拨军队。点自有城池，可以把当前军团移驻当地，作为守军或新的出征起点。</p>
  <h3>三路会战</h3><p>先选阵型。点击左翼、中军或右翼下令，点战场派主将驰援。双击或双指缩放，放大后拖动巡视。齐射削弱敌阵，破阵可助攻城。哪一路击溃对面，就能支援邻线。</p>
@@ -7060,6 +7077,7 @@ previous:()=>{G("#import").value="JQ8."+btoa(encodeURIComponent(le(V+"_previous"
             M.plan = g, Xe(), oe(t)
         },
         go: t => rt(t),
+        skip: t => rt(t, false, true),
         trial: t => rt(t, !0),
         select: t => {
             M.active = t, Z(), vt(), pe("已切换至" + m[t])
